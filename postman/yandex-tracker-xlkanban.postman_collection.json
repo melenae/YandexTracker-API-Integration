@@ -1,0 +1,1261 @@
+{
+  "info": {
+    "_postman_id": "b4599a66-407c-4026-aea1-4079862fe69c",
+    "name": "Yandex Tracker API — XLKanban (реквизиты из Excel)",
+    "description": "Проверка интеграции XLKanban с API Яндекс Трекера v3 только по реквизитам из Excel-файлов XLKanban (7 настроек проекта и 38 реквизитов заявки).\n\nЗаполните окружение «Yandex Tracker — XLKanban»: token, authScheme (OAuth или Bearer), orgHeaderName (X-Org-ID или X-Cloud-Org-ID), orgId, queueKey, lastNotesReceiveAt.\n\nAuthorization собирается как authScheme + token; если задан authHeaderValue целиком, используется он.\n\nЗапросы 3, 3a и 4 передают ?fields= со списком только нужных полей Трекера. Тесты запросов поиска, чтения, изменения и создания печатают в консоли Postman (View → Show Postman Console) объект XLKanban строго из 38 реквизитов. Реквизиты без стандартного поля Трекера получают значение из пользовательского поля, если задана переменная cf_<реквизит> с его ключом, иначе null.\n\nЗапросы 5, 6, 7b и 8b изменяют данные — запускайте их на тестовой очереди.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "Authorization",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{authHeaderValue}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const explicit = pm.variables.get('authHeaderValue');",
+          "if (!explicit || !String(explicit).trim()) {",
+          "  const scheme = String(pm.variables.get('authScheme') || 'OAuth').trim();",
+          "  const token = pm.variables.get('token') || '';",
+          "  pm.variables.set('authHeaderValue', scheme + ' ' + token);",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.tracker.yandex.net/v3",
+      "type": "string"
+    },
+    {
+      "key": "authHeaderValue",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "authScheme",
+      "value": "OAuth",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orgHeaderName",
+      "value": "X-Org-ID",
+      "type": "string"
+    },
+    {
+      "key": "orgId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "publicationLogin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "queueKey",
+      "value": "TEST",
+      "type": "string"
+    },
+    {
+      "key": "issueKey",
+      "value": "TEST-1",
+      "type": "string"
+    },
+    {
+      "key": "transitionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lastNotesReceiveAt",
+      "value": "2026-12-01",
+      "type": "string"
+    },
+    {
+      "key": "hoursPerDay",
+      "value": "8",
+      "type": "string"
+    },
+    {
+      "key": "cf_company",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_developer",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_service",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_complexService",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_isComplexService",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_complexServiceCounter",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_actualStart",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_dateCheckPlan",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_dateCheckFact",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_onTiming",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_newCommentForUser",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_newCommentForApplicant",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_newEmailForUser",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_newEmailForApplicant",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_hoursUser",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_hoursApplicant",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_nondevHoursPlan",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_devHoursInclPlan",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_nondevHoursFact",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_devHoursFact",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_devHoursPlan",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cf_toDoTask",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth check — GET /myself (publicationLogin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const me = pm.response.json();",
+              "  console.log('XLKanban настройки: ' + JSON.stringify({ publicationLogin: me.login ?? null }));",
+              "  console.log('Пользователь: ' + me.display + ' | trackerUid: ' + me.trackerUid + ' | hasLicense: ' + me.hasLicense);",
+              "  const expected = pm.variables.get('publicationLogin');",
+              "  if (expected) {",
+              "    pm.test('publicationLogin совпадает с login текущего пользователя', () => pm.expect(me.login).to.eql(expected));",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "{{orgHeaderName}}",
+            "value": "{{orgId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/myself",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "myself"
+          ]
+        },
+        "description": "Проверка доступа. Логин текущего пользователя (login) сопоставляется с настройкой XLKanban publicationLogin. Если задана переменная publicationLogin, тест сверяет их."
+      },
+      "response": []
+    },
+    {
+      "name": "2. Get queues — GET /queues (project)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const list = pm.response.json();",
+              "  const xlk = (Array.isArray(list) ? list : []).map((q) => ({ project: q.key, name: q.name }));",
+              "  console.log('XLKanban: проекты (очереди Трекера)');",
+              "  console.log(JSON.stringify(xlk, null, 2));",
+              "  const want = pm.variables.get('queueKey');",
+              "  if (Array.isArray(list) && list.length && !list.some((q) => q.key === want)) {",
+              "    console.log('Очередь ' + want + ' не найдена; доступны: ' + list.map((q) => q.key).join(', '));",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "{{orgHeaderName}}",
+            "value": "{{orgId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/queues?perPage=50",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "queues"
+          ],
+          "query": [
+            {
+              "key": "perPage",
+              "value": "50"
+            }
+          ]
+        },
+        "description": "Список очередей Трекера как список проектов XLKanban (реквизит project)."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Search issues since lastNotesReceiveAt — POST /issues/_search",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// ---- Преобразование ответа Яндекс Трекера в объект XLKanban (строго 38 реквизитов заявки) ----",
+              "function setVar(k, v) { if (pm.environment.name) pm.environment.set(k, v); else pm.collectionVariables.set(k, v); }",
+              "const XLK_FIELDS = [\"id\", \"number\", \"name\", \"content\", \"status\", \"project\", \"company\", \"user\", \"applicant\", \"developer\", \"service\", \"complexService\", \"isComplexService\", \"complexServiceCounter\", \"plannedStart\", \"plannedFinish\", \"deadline\", \"actualStart\", \"dateEndFact\", \"dateCheckPlan\", \"dateCheckFact\", \"dateUpdate\", \"priority\", \"onTiming\", \"newCommentForUser\", \"newCommentForApplicant\", \"newEmailForUser\", \"newEmailForApplicant\", \"hoursUser\", \"hoursApplicant\", \"totalHoursPlan\", \"nondevHoursPlan\", \"devHoursInclPlan\", \"totalHoursFact\", \"nondevHoursFact\", \"devHoursFact\", \"devHoursPlan\", \"toDoTask\"];",
+              "",
+              "// Ключи пользовательских/локальных полей Трекера для реквизитов XLKanban, у которых нет стандартного поля.",
+              "// Заполните переменную cf_<реквизит> после того, как поле будет создано в Трекере",
+              "// (локальное поле очереди имеет вид \"<префикс>--<ключ>\"). Пусто = не сопоставлено, в объекте будет null.",
+              "function cf(name) { return pm.variables.get(name) || \"\"; }",
+              "",
+              "// Длительность Трекера -> часы. estimation/originalEstimation: \"1d\",\"2h\",\"30m\";",
+              "// spent: ISO 8601 \"P1W2DT3H4M5S\" либо запись вида \"1h 30m\".",
+              "// hoursPerDay: длина рабочего дня в часах для перевода d/W (значение уточнить по настройкам Трекера).",
+              "function durationToHours(v) {",
+              "  if (v === undefined || v === null || v === \"\") return null;",
+              "  const hpd = Number(pm.variables.get(\"hoursPerDay\") || 8);",
+              "  const s = String(v);",
+              "  let hours = 0, matched = false, m;",
+              "  const iso = /^P(?:(\\d+(?:\\.\\d+)?)W)?(?:(\\d+(?:\\.\\d+)?)D)?(?:T(?:(\\d+(?:\\.\\d+)?)H)?(?:(\\d+(?:\\.\\d+)?)M)?(?:(\\d+(?:\\.\\d+)?)S)?)?$/i;",
+              "  if (/^P/i.test(s) && (m = s.match(iso))) {",
+              "    hours = (Number(m[1] || 0) * 5 + Number(m[2] || 0)) * hpd + Number(m[3] || 0) + Number(m[4] || 0) / 60 + Number(m[5] || 0) / 3600;",
+              "    matched = true;",
+              "  } else {",
+              "    const re = /(\\d+(?:\\.\\d+)?)\\s*([wdhm])/gi;",
+              "    while ((m = re.exec(s))) {",
+              "      matched = true;",
+              "      const n = Number(m[1]), u = m[2].toLowerCase();",
+              "      hours += u === \"w\" ? n * 5 * hpd : u === \"d\" ? n * hpd : u === \"h\" ? n : n / 60;",
+              "    }",
+              "  }",
+              "  return matched ? Math.round(hours * 100) / 100 : null;",
+              "}",
+              "",
+              "function userName(u) { return u ? (u.display || u.id || null) : null; }",
+              "",
+              "function toXLKanban(t) {",
+              "  const custom = (xlkName) => { const k = cf(\"cf_\" + xlkName); return k && t[k] !== undefined ? t[k] : null; };",
+              "  const x = {",
+              "    id: t.id ?? null,",
+              "    number: t.key ?? null,",
+              "    name: t.summary ?? null,",
+              "    content: t.description ?? null,",
+              "    status: t.status ? (t.status.display || t.status.key || null) : null,",
+              "    project: t.queue ? (t.queue.key || t.queue.display || null) : null,",
+              "    company: custom(\"company\"),",
+              "    user: userName(t.assignee),",
+              "    applicant: userName(t.createdBy),",
+              "    developer: custom(\"developer\"),",
+              "    service: custom(\"service\"),",
+              "    complexService: custom(\"complexService\"),",
+              "    isComplexService: custom(\"isComplexService\"),",
+              "    complexServiceCounter: custom(\"complexServiceCounter\"),",
+              "    plannedStart: t.start ?? null,",
+              "    plannedFinish: t.end ?? null,",
+              "    deadline: t.deadline ?? null,",
+              "    actualStart: custom(\"actualStart\"),",
+              "    dateEndFact: t.resolvedAt ?? null,",
+              "    dateCheckPlan: custom(\"dateCheckPlan\"),",
+              "    dateCheckFact: custom(\"dateCheckFact\"),",
+              "    dateUpdate: t.updatedAt ?? null,",
+              "    priority: t.priority ? (t.priority.display || t.priority.key || null) : null,",
+              "    onTiming: custom(\"onTiming\"),",
+              "    newCommentForUser: custom(\"newCommentForUser\"),",
+              "    newCommentForApplicant: custom(\"newCommentForApplicant\"),",
+              "    newEmailForUser: custom(\"newEmailForUser\"),",
+              "    newEmailForApplicant: custom(\"newEmailForApplicant\"),",
+              "    hoursUser: custom(\"hoursUser\"),",
+              "    hoursApplicant: custom(\"hoursApplicant\"),",
+              "    totalHoursPlan: durationToHours(t.originalEstimation ?? t.estimation),",
+              "    nondevHoursPlan: custom(\"nondevHoursPlan\"),",
+              "    devHoursInclPlan: custom(\"devHoursInclPlan\"),",
+              "    totalHoursFact: durationToHours(t.spent),",
+              "    nondevHoursFact: custom(\"nondevHoursFact\"),",
+              "    devHoursFact: custom(\"devHoursFact\"),",
+              "    devHoursPlan: custom(\"devHoursPlan\"),",
+              "    toDoTask: custom(\"toDoTask\"),",
+              "  };",
+              "  const out = {};",
+              "  XLK_FIELDS.forEach((k) => { out[k] = x[k] === undefined ? null : x[k]; });",
+              "  return out;",
+              "}",
+              "",
+              "function checkXLKanban(obj, label) {",
+              "  const keys = Object.keys(obj);",
+              "  pm.test(label + \": ровно 38 реквизитов XLKanban\", () => {",
+              "    pm.expect(keys).to.eql(XLK_FIELDS);",
+              "  });",
+              "  pm.test(label + \": заполнены id, number, name\", () => {",
+              "    pm.expect(obj.id, \"id\").to.be.ok;",
+              "    pm.expect(obj.number, \"number\").to.be.ok;",
+              "    pm.expect(obj.name, \"name\").to.be.a(\"string\");",
+              "  });",
+              "}",
+              "",
+              "pm.test('Статус 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const list = pm.response.json();",
+              "  const xlk = (Array.isArray(list) ? list : []).map(toXLKanban);",
+              "  console.log('XLKanban: заявки (' + xlk.length + ')');",
+              "  console.log(JSON.stringify(xlk, null, 2));",
+              "  if (xlk.length) {",
+              "    setVar('issueKey', xlk[0].number);",
+              "    checkXLKanban(xlk[0], 'Поиск');",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "{{orgHeaderName}}",
+            "value": "{{orgId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/issues/_search?perPage=50&fields=id,key,summary,description,status,queue,project,assignee,createdBy,start,end,deadline,resolvedAt,updatedAt,priority,originalEstimation,estimation,spent,lastCommentUpdatedAt",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "issues",
+            "_search"
+          ],
+          "query": [
+            {
+              "key": "perPage",
+              "value": "50"
+            },
+            {
+              "key": "fields",
+              "value": "id,key,summary,description,status,queue,project,assignee,createdBy,start,end,deadline,resolvedAt,updatedAt,priority,originalEstimation,estimation,spent,lastCommentUpdatedAt",
+              "description": "Только поля Трекера, нужные для реквизитов XLKanban"
+            }
+          ]
+        },
+        "description": "Заявки очереди {{queueKey}}, изменённые начиная с момента lastNotesReceiveAt (формат даты YYYY-MM-DD; для времени проверить синтаксис на живом ответе). ?fields= оставляет только нужные поля Трекера. Тест преобразует ответ в массив объектов XLKanban (38 реквизитов) и печатает его в консоли Postman.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"Queue: {{queueKey}} Updated: >= \\\"{{lastNotesReceiveAt}}\\\" \\\"Sort By\\\": Updated ASC\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3a. Search issues — все заявки очереди (без даты)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// ---- Преобразование ответа Яндекс Трекера в объект XLKanban (строго 38 реквизитов заявки) ----",
+              "function setVar(k, v) { if (pm.environment.name) pm.environment.set(k, v); else pm.collectionVariables.set(k, v); }",
+              "const XLK_FIELDS = [\"id\", \"number\", \"name\", \"content\", \"status\", \"project\", \"company\", \"user\", \"applicant\", \"developer\", \"service\", \"complexService\", \"isComplexService\", \"complexServiceCounter\", \"plannedStart\", \"plannedFinish\", \"deadline\", \"actualStart\", \"dateEndFact\", \"dateCheckPlan\", \"dateCheckFact\", \"dateUpdate\", \"priority\", \"onTiming\", \"newCommentForUser\", \"newCommentForApplicant\", \"newEmailForUser\", \"newEmailForApplicant\", \"hoursUser\", \"hoursApplicant\", \"totalHoursPlan\", \"nondevHoursPlan\", \"devHoursInclPlan\", \"totalHoursFact\", \"nondevHoursFact\", \"devHoursFact\", \"devHoursPlan\", \"toDoTask\"];",
+              "",
+              "// Ключи пользовательских/локальных полей Трекера для реквизитов XLKanban, у которых нет стандартного поля.",
+              "// Заполните переменную cf_<реквизит> после того, как поле будет создано в Трекере",
+              "// (локальное поле очереди имеет вид \"<префикс>--<ключ>\"). Пусто = не сопоставлено, в объекте будет null.",
+              "function cf(name) { return pm.variables.get(name) || \"\"; }",
+              "",
+              "// Длительность Трекера -> часы. estimation/originalEstimation: \"1d\",\"2h\",\"30m\";",
+              "// spent: ISO 8601 \"P1W2DT3H4M5S\" либо запись вида \"1h 30m\".",
+              "// hoursPerDay: длина рабочего дня в часах для перевода d/W (значение уточнить по настройкам Трекера).",
+              "function durationToHours(v) {",
+              "  if (v === undefined || v === null || v === \"\") return null;",
+              "  const hpd = Number(pm.variables.get(\"hoursPerDay\") || 8);",
+              "  const s = String(v);",
+              "  let hours = 0, matched = false, m;",
+              "  const iso = /^P(?:(\\d+(?:\\.\\d+)?)W)?(?:(\\d+(?:\\.\\d+)?)D)?(?:T(?:(\\d+(?:\\.\\d+)?)H)?(?:(\\d+(?:\\.\\d+)?)M)?(?:(\\d+(?:\\.\\d+)?)S)?)?$/i;",
+              "  if (/^P/i.test(s) && (m = s.match(iso))) {",
+              "    hours = (Number(m[1] || 0) * 5 + Number(m[2] || 0)) * hpd + Number(m[3] || 0) + Number(m[4] || 0) / 60 + Number(m[5] || 0) / 3600;",
+              "    matched = true;",
+              "  } else {",
+              "    const re = /(\\d+(?:\\.\\d+)?)\\s*([wdhm])/gi;",
+              "    while ((m = re.exec(s))) {",
+              "      matched = true;",
+              "      const n = Number(m[1]), u = m[2].toLowerCase();",
+              "      hours += u === \"w\" ? n * 5 * hpd : u === \"d\" ? n * hpd : u === \"h\" ? n : n / 60;",
+              "    }",
+              "  }",
+              "  return matched ? Math.round(hours * 100) / 100 : null;",
+              "}",
+              "",
+              "function userName(u) { return u ? (u.display || u.id || null) : null; }",
+              "",
+              "function toXLKanban(t) {",
+              "  const custom = (xlkName) => { const k = cf(\"cf_\" + xlkName); return k && t[k] !== undefined ? t[k] : null; };",
+              "  const x = {",
+              "    id: t.id ?? null,",
+              "    number: t.key ?? null,",
+              "    name: t.summary ?? null,",
+              "    content: t.description ?? null,",
+              "    status: t.status ? (t.status.display || t.status.key || null) : null,",
+              "    project: t.queue ? (t.queue.key || t.queue.display || null) : null,",
+              "    company: custom(\"company\"),",
+              "    user: userName(t.assignee),",
+              "    applicant: userName(t.createdBy),",
+              "    developer: custom(\"developer\"),",
+              "    service: custom(\"service\"),",
+              "    complexService: custom(\"complexService\"),",
+              "    isComplexService: custom(\"isComplexService\"),",
+              "    complexServiceCounter: custom(\"complexServiceCounter\"),",
+              "    plannedStart: t.start ?? null,",
+              "    plannedFinish: t.end ?? null,",
+              "    deadline: t.deadline ?? null,",
+              "    actualStart: custom(\"actualStart\"),",
+              "    dateEndFact: t.resolvedAt ?? null,",
+              "    dateCheckPlan: custom(\"dateCheckPlan\"),",
+              "    dateCheckFact: custom(\"dateCheckFact\"),",
+              "    dateUpdate: t.updatedAt ?? null,",
+              "    priority: t.priority ? (t.priority.display || t.priority.key || null) : null,",
+              "    onTiming: custom(\"onTiming\"),",
+              "    newCommentForUser: custom(\"newCommentForUser\"),",
+              "    newCommentForApplicant: custom(\"newCommentForApplicant\"),",
+              "    newEmailForUser: custom(\"newEmailForUser\"),",
+              "    newEmailForApplicant: custom(\"newEmailForApplicant\"),",
+              "    hoursUser: custom(\"hoursUser\"),",
+              "    hoursApplicant: custom(\"hoursApplicant\"),",
+              "    totalHoursPlan: durationToHours(t.originalEstimation ?? t.estimation),",
+              "    nondevHoursPlan: custom(\"nondevHoursPlan\"),",
+              "    devHoursInclPlan: custom(\"devHoursInclPlan\"),",
+              "    totalHoursFact: durationToHours(t.spent),",
+              "    nondevHoursFact: custom(\"nondevHoursFact\"),",
+              "    devHoursFact: custom(\"devHoursFact\"),",
+              "    devHoursPlan: custom(\"devHoursPlan\"),",
+              "    toDoTask: custom(\"toDoTask\"),",
+              "  };",
+              "  const out = {};",
+              "  XLK_FIELDS.forEach((k) => { out[k] = x[k] === undefined ? null : x[k]; });",
+              "  return out;",
+              "}",
+              "",
+              "function checkXLKanban(obj, label) {",
+              "  const keys = Object.keys(obj);",
+              "  pm.test(label + \": ровно 38 реквизитов XLKanban\", () => {",
+              "    pm.expect(keys).to.eql(XLK_FIELDS);",
+              "  });",
+              "  pm.test(label + \": заполнены id, number, name\", () => {",
+              "    pm.expect(obj.id, \"id\").to.be.ok;",
+              "    pm.expect(obj.number, \"number\").to.be.ok;",
+              "    pm.expect(obj.name, \"name\").to.be.a(\"string\");",
+              "  });",
+              "}",
+              "",
+              "pm.test('Статус 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const list = pm.response.json();",
+              "  const xlk = (Array.isArray(list) ? list : []).map(toXLKanban);",
+              "  console.log('XLKanban: заявки (' + xlk.length + ')');",
+              "  console.log(JSON.stringify(xlk, null, 2));",
+              "  if (xlk.length) {",
+              "    setVar('issueKey', xlk[0].number);",
+              "    checkXLKanban(xlk[0], 'Поиск');",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "{{orgHeaderName}}",
+            "value": "{{orgId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/issues/_search?perPage=50&fields=id,key,summary,description,status,queue,project,assignee,createdBy,start,end,deadline,resolvedAt,updatedAt,priority,originalEstimation,estimation,spent,lastCommentUpdatedAt",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "issues",
+            "_search"
+          ],
+          "query": [
+            {
+              "key": "perPage",
+              "value": "50"
+            },
+            {
+              "key": "fields",
+              "value": "id,key,summary,description,status,queue,project,assignee,createdBy,start,end,deadline,resolvedAt,updatedAt,priority,originalEstimation,estimation,spent,lastCommentUpdatedAt",
+              "description": "Только поля Трекера, нужные для реквизитов XLKanban"
+            }
+          ]
+        },
+        "description": "Запасной вариант поиска: все заявки очереди, новые сверху. Тоже с ?fields= и преобразованием в XLKanban.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"filter\": {\n    \"queue\": \"{{queueKey}}\"\n  },\n  \"order\": \"-updatedAt\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. Get issue — GET /issues/{{issueKey}}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// ---- Преобразование ответа Яндекс Трекера в объект XLKanban (строго 38 реквизитов заявки) ----",
+              "function setVar(k, v) { if (pm.environment.name) pm.environment.set(k, v); else pm.collectionVariables.set(k, v); }",
+              "const XLK_FIELDS = [\"id\", \"number\", \"name\", \"content\", \"status\", \"project\", \"company\", \"user\", \"applicant\", \"developer\", \"service\", \"complexService\", \"isComplexService\", \"complexServiceCounter\", \"plannedStart\", \"plannedFinish\", \"deadline\", \"actualStart\", \"dateEndFact\", \"dateCheckPlan\", \"dateCheckFact\", \"dateUpdate\", \"priority\", \"onTiming\", \"newCommentForUser\", \"newCommentForApplicant\", \"newEmailForUser\", \"newEmailForApplicant\", \"hoursUser\", \"hoursApplicant\", \"totalHoursPlan\", \"nondevHoursPlan\", \"devHoursInclPlan\", \"totalHoursFact\", \"nondevHoursFact\", \"devHoursFact\", \"devHoursPlan\", \"toDoTask\"];",
+              "",
+              "// Ключи пользовательских/локальных полей Трекера для реквизитов XLKanban, у которых нет стандартного поля.",
+              "// Заполните переменную cf_<реквизит> после того, как поле будет создано в Трекере",
+              "// (локальное поле очереди имеет вид \"<префикс>--<ключ>\"). Пусто = не сопоставлено, в объекте будет null.",
+              "function cf(name) { return pm.variables.get(name) || \"\"; }",
+              "",
+              "// Длительность Трекера -> часы. estimation/originalEstimation: \"1d\",\"2h\",\"30m\";",
+              "// spent: ISO 8601 \"P1W2DT3H4M5S\" либо запись вида \"1h 30m\".",
+              "// hoursPerDay: длина рабочего дня в часах для перевода d/W (значение уточнить по настройкам Трекера).",
+              "function durationToHours(v) {",
+              "  if (v === undefined || v === null || v === \"\") return null;",
+              "  const hpd = Number(pm.variables.get(\"hoursPerDay\") || 8);",
+              "  const s = String(v);",
+              "  let hours = 0, matched = false, m;",
+              "  const iso = /^P(?:(\\d+(?:\\.\\d+)?)W)?(?:(\\d+(?:\\.\\d+)?)D)?(?:T(?:(\\d+(?:\\.\\d+)?)H)?(?:(\\d+(?:\\.\\d+)?)M)?(?:(\\d+(?:\\.\\d+)?)S)?)?$/i;",
+              "  if (/^P/i.test(s) && (m = s.match(iso))) {",
+              "    hours = (Number(m[1] || 0) * 5 + Number(m[2] || 0)) * hpd + Number(m[3] || 0) + Number(m[4] || 0) / 60 + Number(m[5] || 0) / 3600;",
+              "    matched = true;",
+              "  } else {",
+              "    const re = /(\\d+(?:\\.\\d+)?)\\s*([wdhm])/gi;",
+              "    while ((m = re.exec(s))) {",
+              "      matched = true;",
+              "      const n = Number(m[1]), u = m[2].toLowerCase();",
+              "      hours += u === \"w\" ? n * 5 * hpd : u === \"d\" ? n * hpd : u === \"h\" ? n : n / 60;",
+              "    }",
+              "  }",
+              "  return matched ? Math.round(hours * 100) / 100 : null;",
+              "}",
+              "",
+              "function userName(u) { return u ? (u.display || u.id || null) : null; }",
+              "",
+              "function toXLKanban(t) {",
+              "  const custom = (xlkName) => { const k = cf(\"cf_\" + xlkName); return k && t[k] !== undefined ? t[k] : null; };",
+              "  const x = {",
+              "    id: t.id ?? null,",
+              "    number: t.key ?? null,",
+              "    name: t.summary ?? null,",
+              "    content: t.description ?? null,",
+              "    status: t.status ? (t.status.display || t.status.key || null) : null,",
+              "    project: t.queue ? (t.queue.key || t.queue.display || null) : null,",
+              "    company: custom(\"company\"),",
+              "    user: userName(t.assignee),",
+              "    applicant: userName(t.createdBy),",
+              "    developer: custom(\"developer\"),",
+              "    service: custom(\"service\"),",
+              "    complexService: custom(\"complexService\"),",
+              "    isComplexService: custom(\"isComplexService\"),",
+              "    complexServiceCounter: custom(\"complexServiceCounter\"),",
+              "    plannedStart: t.start ?? null,",
+              "    plannedFinish: t.end ?? null,",
+              "    deadline: t.deadline ?? null,",
+              "    actualStart: custom(\"actualStart\"),",
+              "    dateEndFact: t.resolvedAt ?? null,",
+              "    dateCheckPlan: custom(\"dateCheckPlan\"),",
+              "    dateCheckFact: custom(\"dateCheckFact\"),",
+              "    dateUpdate: t.updatedAt ?? null,",
+              "    priority: t.priority ? (t.priority.display || t.priority.key || null) : null,",
+              "    onTiming: custom(\"onTiming\"),",
+              "    newCommentForUser: custom(\"newCommentForUser\"),",
+              "    newCommentForApplicant: custom(\"newCommentForApplicant\"),",
+              "    newEmailForUser: custom(\"newEmailForUser\"),",
+              "    newEmailForApplicant: custom(\"newEmailForApplicant\"),",
+              "    hoursUser: custom(\"hoursUser\"),",
+              "    hoursApplicant: custom(\"hoursApplicant\"),",
+              "    totalHoursPlan: durationToHours(t.originalEstimation ?? t.estimation),",
+              "    nondevHoursPlan: custom(\"nondevHoursPlan\"),",
+              "    devHoursInclPlan: custom(\"devHoursInclPlan\"),",
+              "    totalHoursFact: durationToHours(t.spent),",
+              "    nondevHoursFact: custom(\"nondevHoursFact\"),",
+              "    devHoursFact: custom(\"devHoursFact\"),",
+              "    devHoursPlan: custom(\"devHoursPlan\"),",
+              "    toDoTask: custom(\"toDoTask\"),",
+              "  };",
+              "  const out = {};",
+              "  XLK_FIELDS.forEach((k) => { out[k] = x[k] === undefined ? null : x[k]; });",
+              "  return out;",
+              "}",
+              "",
+              "function checkXLKanban(obj, label) {",
+              "  const keys = Object.keys(obj);",
+              "  pm.test(label + \": ровно 38 реквизитов XLKanban\", () => {",
+              "    pm.expect(keys).to.eql(XLK_FIELDS);",
+              "  });",
+              "  pm.test(label + \": заполнены id, number, name\", () => {",
+              "    pm.expect(obj.id, \"id\").to.be.ok;",
+              "    pm.expect(obj.number, \"number\").to.be.ok;",
+              "    pm.expect(obj.name, \"name\").to.be.a(\"string\");",
+              "  });",
+              "}",
+              "",
+              "pm.test('Статус 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const xlk = toXLKanban(pm.response.json());",
+              "  console.log('XLKanban: заявка ' + xlk.number);",
+              "  console.log(JSON.stringify(xlk, null, 2));",
+              "  checkXLKanban(xlk, 'Заявка');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "{{orgHeaderName}}",
+            "value": "{{orgId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/issues/{{issueKey}}?fields=id,key,summary,description,status,queue,project,assignee,createdBy,start,end,deadline,resolvedAt,updatedAt,priority,originalEstimation,estimation,spent,lastCommentUpdatedAt",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "issues",
+            "{{issueKey}}"
+          ],
+          "query": [
+            {
+              "key": "fields",
+              "value": "id,key,summary,description,status,queue,project,assignee,createdBy,start,end,deadline,resolvedAt,updatedAt,priority,originalEstimation,estimation,spent,lastCommentUpdatedAt",
+              "description": "Только поля Трекера, нужные для реквизитов XLKanban"
+            }
+          ]
+        },
+        "description": "Одна заявка. ?fields= оставляет только нужные поля Трекера. Тест преобразует ответ в объект XLKanban (38 реквизитов) и печатает его в консоли Postman."
+      },
+      "response": []
+    },
+    {
+      "name": "5. Create test issue — POST /issues",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 201', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) { setVar('issueKey', pm.response.json().key); }",
+              "// ---- Преобразование ответа Яндекс Трекера в объект XLKanban (строго 38 реквизитов заявки) ----",
+              "function setVar(k, v) { if (pm.environment.name) pm.environment.set(k, v); else pm.collectionVariables.set(k, v); }",
+              "const XLK_FIELDS = [\"id\", \"number\", \"name\", \"content\", \"status\", \"project\", \"company\", \"user\", \"applicant\", \"developer\", \"service\", \"complexService\", \"isComplexService\", \"complexServiceCounter\", \"plannedStart\", \"plannedFinish\", \"deadline\", \"actualStart\", \"dateEndFact\", \"dateCheckPlan\", \"dateCheckFact\", \"dateUpdate\", \"priority\", \"onTiming\", \"newCommentForUser\", \"newCommentForApplicant\", \"newEmailForUser\", \"newEmailForApplicant\", \"hoursUser\", \"hoursApplicant\", \"totalHoursPlan\", \"nondevHoursPlan\", \"devHoursInclPlan\", \"totalHoursFact\", \"nondevHoursFact\", \"devHoursFact\", \"devHoursPlan\", \"toDoTask\"];",
+              "",
+              "// Ключи пользовательских/локальных полей Трекера для реквизитов XLKanban, у которых нет стандартного поля.",
+              "// Заполните переменную cf_<реквизит> после того, как поле будет создано в Трекере",
+              "// (локальное поле очереди имеет вид \"<префикс>--<ключ>\"). Пусто = не сопоставлено, в объекте будет null.",
+              "function cf(name) { return pm.variables.get(name) || \"\"; }",
+              "",
+              "// Длительность Трекера -> часы. estimation/originalEstimation: \"1d\",\"2h\",\"30m\";",
+              "// spent: ISO 8601 \"P1W2DT3H4M5S\" либо запись вида \"1h 30m\".",
+              "// hoursPerDay: длина рабочего дня в часах для перевода d/W (значение уточнить по настройкам Трекера).",
+              "function durationToHours(v) {",
+              "  if (v === undefined || v === null || v === \"\") return null;",
+              "  const hpd = Number(pm.variables.get(\"hoursPerDay\") || 8);",
+              "  const s = String(v);",
+              "  let hours = 0, matched = false, m;",
+              "  const iso = /^P(?:(\\d+(?:\\.\\d+)?)W)?(?:(\\d+(?:\\.\\d+)?)D)?(?:T(?:(\\d+(?:\\.\\d+)?)H)?(?:(\\d+(?:\\.\\d+)?)M)?(?:(\\d+(?:\\.\\d+)?)S)?)?$/i;",
+              "  if (/^P/i.test(s) && (m = s.match(iso))) {",
+              "    hours = (Number(m[1] || 0) * 5 + Number(m[2] || 0)) * hpd + Number(m[3] || 0) + Number(m[4] || 0) / 60 + Number(m[5] || 0) / 3600;",
+              "    matched = true;",
+              "  } else {",
+              "    const re = /(\\d+(?:\\.\\d+)?)\\s*([wdhm])/gi;",
+              "    while ((m = re.exec(s))) {",
+              "      matched = true;",
+              "      const n = Number(m[1]), u = m[2].toLowerCase();",
+              "      hours += u === \"w\" ? n * 5 * hpd : u === \"d\" ? n * hpd : u === \"h\" ? n : n / 60;",
+              "    }",
+              "  }",
+              "  return matched ? Math.round(hours * 100) / 100 : null;",
+              "}",
+              "",
+              "function userName(u) { return u ? (u.display || u.id || null) : null; }",
+              "",
+              "function toXLKanban(t) {",
+              "  const custom = (xlkName) => { const k = cf(\"cf_\" + xlkName); return k && t[k] !== undefined ? t[k] : null; };",
+              "  const x = {",
+              "    id: t.id ?? null,",
+              "    number: t.key ?? null,",
+              "    name: t.summary ?? null,",
+              "    content: t.description ?? null,",
+              "    status: t.status ? (t.status.display || t.status.key || null) : null,",
+              "    project: t.queue ? (t.queue.key || t.queue.display || null) : null,",
+              "    company: custom(\"company\"),",
+              "    user: userName(t.assignee),",
+              "    applicant: userName(t.createdBy),",
+              "    developer: custom(\"developer\"),",
+              "    service: custom(\"service\"),",
+              "    complexService: custom(\"complexService\"),",
+              "    isComplexService: custom(\"isComplexService\"),",
+              "    complexServiceCounter: custom(\"complexServiceCounter\"),",
+              "    plannedStart: t.start ?? null,",
+              "    plannedFinish: t.end ?? null,",
+              "    deadline: t.deadline ?? null,",
+              "    actualStart: custom(\"actualStart\"),",
+              "    dateEndFact: t.resolvedAt ?? null,",
+              "    dateCheckPlan: custom(\"dateCheckPlan\"),",
+              "    dateCheckFact: custom(\"dateCheckFact\"),",
+              "    dateUpdate: t.updatedAt ?? null,",
+              "    priority: t.priority ? (t.priority.display || t.priority.key || null) : null,",
+              "    onTiming: custom(\"onTiming\"),",
+              "    newCommentForUser: custom(\"newCommentForUser\"),",
+              "    newCommentForApplicant: custom(\"newCommentForApplicant\"),",
+              "    newEmailForUser: custom(\"newEmailForUser\"),",
+              "    newEmailForApplicant: custom(\"newEmailForApplicant\"),",
+              "    hoursUser: custom(\"hoursUser\"),",
+              "    hoursApplicant: custom(\"hoursApplicant\"),",
+              "    totalHoursPlan: durationToHours(t.originalEstimation ?? t.estimation),",
+              "    nondevHoursPlan: custom(\"nondevHoursPlan\"),",
+              "    devHoursInclPlan: custom(\"devHoursInclPlan\"),",
+              "    totalHoursFact: durationToHours(t.spent),",
+              "    nondevHoursFact: custom(\"nondevHoursFact\"),",
+              "    devHoursFact: custom(\"devHoursFact\"),",
+              "    devHoursPlan: custom(\"devHoursPlan\"),",
+              "    toDoTask: custom(\"toDoTask\"),",
+              "  };",
+              "  const out = {};",
+              "  XLK_FIELDS.forEach((k) => { out[k] = x[k] === undefined ? null : x[k]; });",
+              "  return out;",
+              "}",
+              "",
+              "function checkXLKanban(obj, label) {",
+              "  const keys = Object.keys(obj);",
+              "  pm.test(label + \": ровно 38 реквизитов XLKanban\", () => {",
+              "    pm.expect(keys).to.eql(XLK_FIELDS);",
+              "  });",
+              "  pm.test(label + \": заполнены id, number, name\", () => {",
+              "    pm.expect(obj.id, \"id\").to.be.ok;",
+              "    pm.expect(obj.number, \"number\").to.be.ok;",
+              "    pm.expect(obj.name, \"name\").to.be.a(\"string\");",
+              "  });",
+              "}",
+              "if (pm.response.code === 201) {",
+              "  const xlk = toXLKanban(pm.response.json());",
+              "  console.log('XLKanban: созданная заявка');",
+              "  console.log(JSON.stringify(xlk, null, 2));",
+              "  checkXLKanban(xlk, 'Создание');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "{{orgHeaderName}}",
+            "value": "{{orgId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/issues",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "issues"
+          ]
+        },
+        "description": "Поля XLKanban и Трекера: name→summary, content→description, project→queue, priority→priority, plannedStart→start, plannedFinish→end, deadline→deadline, totalHoursPlan→originalEstimation. Исполнитель (user→assignee) не указан: при необходимости добавьте \"assignee\": <trackerUid>. ВНИМАНИЕ: создаёт задачу.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"queue\": \"{{queueKey}}\",\n  \"summary\": \"XLKanban: тестовая заявка\",\n  \"description\": \"Создано из Postman для проверки интеграции XLKanban.\",\n  \"priority\": \"normal\",\n  \"start\": \"2026-12-21\",\n  \"end\": \"2026-12-25\",\n  \"deadline\": \"2026-12-25\",\n  \"originalEstimation\": \"4h\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6. Update issue — PATCH /issues/{{issueKey}}",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// ---- Преобразование ответа Яндекс Трекера в объект XLKanban (строго 38 реквизитов заявки) ----",
+              "function setVar(k, v) { if (pm.environment.name) pm.environment.set(k, v); else pm.collectionVariables.set(k, v); }",
+              "const XLK_FIELDS = [\"id\", \"number\", \"name\", \"content\", \"status\", \"project\", \"company\", \"user\", \"applicant\", \"developer\", \"service\", \"complexService\", \"isComplexService\", \"complexServiceCounter\", \"plannedStart\", \"plannedFinish\", \"deadline\", \"actualStart\", \"dateEndFact\", \"dateCheckPlan\", \"dateCheckFact\", \"dateUpdate\", \"priority\", \"onTiming\", \"newCommentForUser\", \"newCommentForApplicant\", \"newEmailForUser\", \"newEmailForApplicant\", \"hoursUser\", \"hoursApplicant\", \"totalHoursPlan\", \"nondevHoursPlan\", \"devHoursInclPlan\", \"totalHoursFact\", \"nondevHoursFact\", \"devHoursFact\", \"devHoursPlan\", \"toDoTask\"];",
+              "",
+              "// Ключи пользовательских/локальных полей Трекера для реквизитов XLKanban, у которых нет стандартного поля.",
+              "// Заполните переменную cf_<реквизит> после того, как поле будет создано в Трекере",
+              "// (локальное поле очереди имеет вид \"<префикс>--<ключ>\"). Пусто = не сопоставлено, в объекте будет null.",
+              "function cf(name) { return pm.variables.get(name) || \"\"; }",
+              "",
+              "// Длительность Трекера -> часы. estimation/originalEstimation: \"1d\",\"2h\",\"30m\";",
+              "// spent: ISO 8601 \"P1W2DT3H4M5S\" либо запись вида \"1h 30m\".",
+              "// hoursPerDay: длина рабочего дня в часах для перевода d/W (значение уточнить по настройкам Трекера).",
+              "function durationToHours(v) {",
+              "  if (v === undefined || v === null || v === \"\") return null;",
+              "  const hpd = Number(pm.variables.get(\"hoursPerDay\") || 8);",
+              "  const s = String(v);",
+              "  let hours = 0, matched = false, m;",
+              "  const iso = /^P(?:(\\d+(?:\\.\\d+)?)W)?(?:(\\d+(?:\\.\\d+)?)D)?(?:T(?:(\\d+(?:\\.\\d+)?)H)?(?:(\\d+(?:\\.\\d+)?)M)?(?:(\\d+(?:\\.\\d+)?)S)?)?$/i;",
+              "  if (/^P/i.test(s) && (m = s.match(iso))) {",
+              "    hours = (Number(m[1] || 0) * 5 + Number(m[2] || 0)) * hpd + Number(m[3] || 0) + Number(m[4] || 0) / 60 + Number(m[5] || 0) / 3600;",
+              "    matched = true;",
+              "  } else {",
+              "    const re = /(\\d+(?:\\.\\d+)?)\\s*([wdhm])/gi;",
+              "    while ((m = re.exec(s))) {",
+              "      matched = true;",
+              "      const n = Number(m[1]), u = m[2].toLowerCase();",
+              "      hours += u === \"w\" ? n * 5 * hpd : u === \"d\" ? n * hpd : u === \"h\" ? n : n / 60;",
+              "    }",
+              "  }",
+              "  return matched ? Math.round(hours * 100) / 100 : null;",
+              "}",
+              "",
+              "function userName(u) { return u ? (u.display || u.id || null) : null; }",
+              "",
+              "function toXLKanban(t) {",
+              "  const custom = (xlkName) => { const k = cf(\"cf_\" + xlkName); return k && t[k] !== undefined ? t[k] : null; };",
+              "  const x = {",
+              "    id: t.id ?? null,",
+              "    number: t.key ?? null,",
+              "    name: t.summary ?? null,",
+              "    content: t.description ?? null,",
+              "    status: t.status ? (t.status.display || t.status.key || null) : null,",
+              "    project: t.queue ? (t.queue.key || t.queue.display || null) : null,",
+              "    company: custom(\"company\"),",
+              "    user: userName(t.assignee),",
+              "    applicant: userName(t.createdBy),",
+              "    developer: custom(\"developer\"),",
+              "    service: custom(\"service\"),",
+              "    complexService: custom(\"complexService\"),",
+              "    isComplexService: custom(\"isComplexService\"),",
+              "    complexServiceCounter: custom(\"complexServiceCounter\"),",
+              "    plannedStart: t.start ?? null,",
+              "    plannedFinish: t.end ?? null,",
+              "    deadline: t.deadline ?? null,",
+              "    actualStart: custom(\"actualStart\"),",
+              "    dateEndFact: t.resolvedAt ?? null,",
+              "    dateCheckPlan: custom(\"dateCheckPlan\"),",
+              "    dateCheckFact: custom(\"dateCheckFact\"),",
+              "    dateUpdate: t.updatedAt ?? null,",
+              "    priority: t.priority ? (t.priority.display || t.priority.key || null) : null,",
+              "    onTiming: custom(\"onTiming\"),",
+              "    newCommentForUser: custom(\"newCommentForUser\"),",
+              "    newCommentForApplicant: custom(\"newCommentForApplicant\"),",
+              "    newEmailForUser: custom(\"newEmailForUser\"),",
+              "    newEmailForApplicant: custom(\"newEmailForApplicant\"),",
+              "    hoursUser: custom(\"hoursUser\"),",
+              "    hoursApplicant: custom(\"hoursApplicant\"),",
+              "    totalHoursPlan: durationToHours(t.originalEstimation ?? t.estimation),",
+              "    nondevHoursPlan: custom(\"nondevHoursPlan\"),",
+              "    devHoursInclPlan: custom(\"devHoursInclPlan\"),",
+              "    totalHoursFact: durationToHours(t.spent),",
+              "    nondevHoursFact: custom(\"nondevHoursFact\"),",
+              "    devHoursFact: custom(\"devHoursFact\"),",
+              "    devHoursPlan: custom(\"devHoursPlan\"),",
+              "    toDoTask: custom(\"toDoTask\"),",
+              "  };",
+              "  const out = {};",
+              "  XLK_FIELDS.forEach((k) => { out[k] = x[k] === undefined ? null : x[k]; });",
+              "  return out;",
+              "}",
+              "",
+              "function checkXLKanban(obj, label) {",
+              "  const keys = Object.keys(obj);",
+              "  pm.test(label + \": ровно 38 реквизитов XLKanban\", () => {",
+              "    pm.expect(keys).to.eql(XLK_FIELDS);",
+              "  });",
+              "  pm.test(label + \": заполнены id, number, name\", () => {",
+              "    pm.expect(obj.id, \"id\").to.be.ok;",
+              "    pm.expect(obj.number, \"number\").to.be.ok;",
+              "    pm.expect(obj.name, \"name\").to.be.a(\"string\");",
+              "  });",
+              "}",
+              "",
+              "pm.test('Статус 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const xlk = toXLKanban(pm.response.json());",
+              "  console.log('XLKanban: заявка ' + xlk.number);",
+              "  console.log(JSON.stringify(xlk, null, 2));",
+              "  checkXLKanban(xlk, 'Заявка');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "{{orgHeaderName}}",
+            "value": "{{orgId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/issues/{{issueKey}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "issues",
+            "{{issueKey}}"
+          ]
+        },
+        "description": "Меняет только переданные поля. ВНИМАНИЕ: изменяет задачу.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"summary\": \"XLKanban: обновлённая заявка\",\n  \"deadline\": \"2026-12-28\",\n  \"originalEstimation\": \"6h\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7a. Get transitions — GET /issues/{{issueKey}}/transitions",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "function setVar(k, v) { if (pm.environment.name) pm.environment.set(k, v); else pm.collectionVariables.set(k, v); }",
+              "pm.test('Статус 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const t = pm.response.json();",
+              "  const xlk = (Array.isArray(t) ? t : []).map((x) => ({ transitionId: x.id, status: x.to ? x.to.display : null }));",
+              "  console.log('Доступные переходы (для смены status заявки XLKanban):');",
+              "  console.log(JSON.stringify(xlk, null, 2));",
+              "  if (Array.isArray(t) && t.length) setVar('transitionId', t[0].id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "{{orgHeaderName}}",
+            "value": "{{orgId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/issues/{{issueKey}}/transitions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "issues",
+            "{{issueKey}}",
+            "transitions"
+          ]
+        },
+        "description": "Доступные переходы статуса. Первый переход запоминается в transitionId."
+      },
+      "response": []
+    },
+    {
+      "name": "7b. Execute transition — POST /issues/{{issueKey}}/transitions/{{transitionId}}/_execute",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "{{orgHeaderName}}",
+            "value": "{{orgId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/issues/{{issueKey}}/transitions/{{transitionId}}/_execute",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "issues",
+            "{{issueKey}}",
+            "transitions",
+            "{{transitionId}}",
+            "_execute"
+          ]
+        },
+        "description": "Выполняет переход {{transitionId}} — смена реквизита status. ВНИМАНИЕ: меняет статус задачи.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "8a. List comments — GET /issues/{{issueKey}}/comments",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const c = pm.response.json();",
+              "  const xlk = (Array.isArray(c) ? c : []).map((x) => ({ id: x.id, text: x.text, author: x.createdBy ? x.createdBy.display : null, createdAt: x.createdAt, updatedAt: x.updatedAt, type: x.type }));",
+              "  console.log('Комментарии заявки: ' + xlk.length);",
+              "  console.log(JSON.stringify(xlk, null, 2));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "{{orgHeaderName}}",
+            "value": "{{orgId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/issues/{{issueKey}}/comments?perPage=50",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "issues",
+            "{{issueKey}}",
+            "comments"
+          ],
+          "query": [
+            {
+              "key": "perPage",
+              "value": "50"
+            }
+          ]
+        },
+        "description": "Комментарии заявки."
+      },
+      "response": []
+    },
+    {
+      "name": "8b. Add comment — POST /issues/{{issueKey}}/comments",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Статус 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "{{orgHeaderName}}",
+            "value": "{{orgId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/issues/{{issueKey}}/comments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "issues",
+            "{{issueKey}}",
+            "comments"
+          ]
+        },
+        "description": "Добавляет комментарий. ВНИМАНИЕ: добавляет комментарий.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Тестовый комментарий из XLKanban (Postman)\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ]
+}
